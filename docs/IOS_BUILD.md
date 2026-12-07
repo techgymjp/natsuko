@@ -215,6 +215,31 @@ Thank you.
 3. 画面録画:実機で、起動から作戦1つ、振り返り、広告で鍵を開ける操作、今日の1判断までを録画して添付。
 ```
 
+### 2回目のリジェクト(ビルド 112)のあとに直したこと
+
+ビルド 112 には Google Play へのリンクも隠す処理も入っていなかった(GitHub Actions のログで `app` のビルドだと確認済み)。それでも同じ理由で却下されたため、「審査の環境では使えない・見えない機能」に見えうる点をなくした。
+
+- **鍵のかかった作戦**:報酬型広告を読み込めなかったときも鍵を開ける(審査の環境では広告が出ないことが多く、作戦 2 以降が開けないと「隠した機能」に見えるため)。「広告を見て+30秒」も同じ
+- **「広告の設定」ボタン**:同意が必要な地域だけでなく、アプリではいつも表示する(地域によって出し分けない)。必要のない地域で押すと「変更できる広告の設定はありません」と出る
+- 「今日の1判断」は日付で問題が変わるが、30 問すべてを結果の画面の「過去問」から選べるので、そのままにした
+
+**2回目の返信文(英語)**(`<build number>` を新しいビルドの番号に置き換える)
+
+```
+Hello App Review team,
+
+Thank you for reviewing our app again. We could not find any feature that is hidden or that changes during review, so we made sure that every feature is reachable in any environment. Build <build number> includes these changes:
+
+- Locked missions now unlock even when a rewarded ad cannot be loaded, so all 20 missions can be played even if no ads are shown.
+- The "Ad settings" button on the title screen is now always shown. Before, it appeared only in regions that require ad consent.
+
+The app has no server, no remote configuration, and no code that changes its behavior by device, region, review status or release date. The only date-based content is "Today's decision", which shows one of 30 historical questions chosen by the device's date. All 30 questions are also available from the result screen.
+
+If a specific feature still appears hidden, could you tell us which screen or feature it is? We will fix it right away.
+
+Thank you.
+```
+
 ---
 
 ## 6. 公開後にやること

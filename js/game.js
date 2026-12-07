@@ -206,7 +206,8 @@
   async function unlockByAd(id, btn) {
     btn.disabled = true;
     const r = await Ads.showRewarded();
-    if (r === 'rewarded') {
+    // 広告を読み込めなかったときも開ける(広告が出ない環境でも、すべての作戦を遊べるようにする)
+    if (r === 'rewarded' || r === 'unavailable') {
       if (!store.unlocked.includes(id)) store.unlocked.push(id);
       save();
       S.sfx.success();
@@ -214,7 +215,6 @@
       goHub();
     } else {
       btn.disabled = false;
-      if (r === 'unavailable') toast(t('turn.ad.ng'));
     }
   }
 
@@ -582,7 +582,8 @@
     timer.paused = true;
     const r = await Ads.showRewarded();
     if (timer) { timer.last = performance.now(); timer.paused = false; }
-    if (r === 'rewarded' && timer && T && !T.decided) {
+    // 広告を読み込めなかったときも延ばす
+    if ((r === 'rewarded' || r === 'unavailable') && timer && T && !T.decided) {
       G.rewardUsed = true;
       timer.left += 30; timer.limit += 30;
       btn.textContent = t('turn.ad.done');
@@ -590,7 +591,6 @@
       toast(t('turn.ad.toast'));
     } else {
       btn.disabled = false;
-      if (r === 'unavailable') toast(t('turn.ad.ng'));
     }
   }
 
@@ -1130,8 +1130,13 @@
 
   /* ── Android アプリ ── */
   if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('#build-info').textContent = window.APP_VERSION;
-  Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('#ad-privacy').hidden = false; });
-  $('#ad-privacy').addEventListener('click', () => Ads.showPrivacyOptions());
+  // 広告の設定(同意の変更)のボタンは、アプリではいつも出す。同意が必要な地域でなければ、押しても何も起きない
+  if (Ads.available) $('#ad-privacy').hidden = false;
+  $('#ad-privacy').addEventListener('click', () => {
+    S.sfx.click();
+    if (Ads.privacyOptionsRequired) Ads.showPrivacyOptions();
+    else toast(t('ads.noprivacy'));
+  });
   if (plugin('App')) {
     // 戻るボタン: タイトルと作戦室ではアプリを終了。作戦中は2回押しで中断。それ以外は作戦室へ
     plugin('App').addListener('backButton', () => {

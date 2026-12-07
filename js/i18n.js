@@ -100,7 +100,7 @@ window.I18N = (() => {
     'turn.ad': ['広告を見て+30秒', 'Watch an ad for +30 s'],
     'turn.ad.done': ['+30秒 延長済み', '+30 s added'],
     'turn.ad.toast': ['持ち時間が30秒延びました', '30 seconds added to the clock'],
-    'turn.ad.ng': ['いまは広告を読み込めませんでした', 'Could not load an ad right now'],
+    'ads.noprivacy': ['お住まいの地域では、変更できる広告の設定はありません', 'There are no ad settings to change in your region'],
     'turn.reason.ph': ['判断の理由をひとこと(任意)', 'Your reason in a few words (optional)'],
     'turn.go': ['決裁する', 'Decide'],
     'turn.opts': ['選択肢', 'Options'],
