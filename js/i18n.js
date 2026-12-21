@@ -1,14 +1,19 @@
-/* 司令塔 — 日本語 / 英語の切り替え
- * 言語は保存した選択、なければ端末の言語(日本語以外は英語)で決める。
+/* 司令塔 — 表示言語の切り替え(15 言語)
+ * 日本語と英語の文言はこのファイル、ほかの言語は js/l10n/<lang>/ にある。言語は js/l10n/loader.js が決める。
  * 切り替えるとページを読み込み直す(作戦の途中では切り替えない)。
  */
 window.I18N = (() => {
   'use strict';
   const KEY = 'shireito.lang';
-  let lang = null;
-  try { lang = localStorage.getItem(KEY); } catch (e) { /* 保存なし */ }
-  if (lang !== 'ja' && lang !== 'en') lang = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
-  document.documentElement.lang = lang;
+  // 言語は js/l10n/loader.js が決める(読み込まれていないときは日本語か英語)
+  let lang = window.I18N_LANG;
+  if (!lang) {
+    try { lang = localStorage.getItem(KEY); } catch (e) { /* 保存なし */ }
+    if (lang !== 'ja' && lang !== 'en') lang = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
+    document.documentElement.lang = lang;
+  }
+  // 日本語・英語以外の UI 文言(js/l10n/<lang>/ui.js)。欠けている文言は英語で出す
+  const UI = (lang !== 'ja' && lang !== 'en' && window.I18N_UI) || {};
 
   // [日本語, 英語]
   const D = {
@@ -19,6 +24,9 @@ window.I18N = (() => {
     'nav.sound.off': ['音 OFF', 'Muted'],
     'nav.confirm': ['本当に中断する?', 'Really quit?'],
     'lang.switch': ['English', '日本語'],
+    'lang.label': ['言語', 'Language'],
+    'adv.line': ['{stance}。{desc}。', '{stance}. {desc}.'],
+    'sep.title': ['。', '. '],
     'timer.left': ['残り', 'LEFT'],
     'timer.aria': ['残り時間', 'Time left'],
     'copy.ok': ['コピーしました', 'Copied'],
@@ -311,7 +319,7 @@ window.I18N = (() => {
   function t(key, vars) {
     const e = D[key];
     if (!e) return key;
-    let s = e[lang === 'en' ? 1 : 0];
+    let s = lang === 'ja' ? e[0] : (UI[key] != null ? UI[key] : e[1]);
     if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
     return s;
   }
@@ -329,6 +337,18 @@ window.I18N = (() => {
       return out;
     }
     return typeof over === 'string' ? over : base;
+  }
+  // 英語(en)の上に翻訳(tr)を重ねる。形は英語のものを保つ
+  function overlay(en, tr) {
+    if (tr == null) return en;
+    if (en == null) return tr;
+    if (Array.isArray(en)) return en.map((x, i) => overlay(x, Array.isArray(tr) ? tr[i] : undefined));
+    if (typeof en === 'object') {
+      const out = { ...en };
+      if (tr && typeof tr === 'object') for (const k of Object.keys(en)) out[k] = overlay(en[k], tr[k]);
+      return out;
+    }
+    return typeof tr === 'string' && tr ? tr : en;
   }
   function localizeScenario(sc, en) {
     if (!en) return sc;
@@ -356,12 +376,16 @@ window.I18N = (() => {
     d: { stance: 'Data-driven', desc: 'Finds the optimum from numbers and probabilities' }
   };
   const ADV_NAME_EN = { c: 'Minerva', a: 'Ares', d: 'Laplace' };
-  if (lang === 'en') {
+  if (lang !== 'ja') {
+    // 英語の文章に、その言語の翻訳(js/l10n/<lang>/*.js)を重ねる。翻訳が欠けた部分は英語のまま
+    const SL = window.SCENARIOS_L10N || {}, DL = window.DAILY_L10N || {};
     const S = window.SCENARIOS_EN || {};
-    window.SCENARIOS = window.SCENARIOS.map(sc => localizeScenario(sc, S[sc.id]));
+    window.SCENARIOS = window.SCENARIOS.map(sc => localizeScenario(sc, overlay(S[sc.id], SL[sc.id])));
     const DE = window.DAILY_EN || {};
-    window.DAILY = window.DAILY.map(q => (DE[q.id] ? mergeText(q, DE[q.id]) : q));
-    Object.keys(window.ADVISORS).forEach(k => { window.ADVISORS[k] = { ...window.ADVISORS[k], name: ADV_NAME_EN[k], ...ADV_EN[k] }; });
+    window.DAILY = window.DAILY.map(q => { const o = overlay(DE[q.id], DL[q.id]); return o ? mergeText(q, o) : q; });
+    Object.keys(window.ADVISORS).forEach(k => {
+      window.ADVISORS[k] = { ...window.ADVISORS[k], name: UI[`adv.${k}.name`] || ADV_NAME_EN[k], stance: UI[`adv.${k}.stance`] || ADV_EN[k].stance, desc: UI[`adv.${k}.desc`] || ADV_EN[k].desc };
+    });
   }
 
   // 静的な HTML(タイトル画面など)に文言を当てる
@@ -372,5 +396,5 @@ window.I18N = (() => {
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   }
 
-  return { get lang() { return lang; }, t, setLang, applyStatic };
+  return { get lang() { return lang; }, langs: window.I18N_LANGS || [{ code: 'ja', name: '日本語' }, { code: 'en', name: 'English' }], t, setLang, applyStatic };
 })();

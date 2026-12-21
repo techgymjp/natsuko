@@ -35,11 +35,17 @@
   const S = window.SND;
   const Ads = window.Ads;
   const t = window.I18N.t;
-  const EN = window.I18N.lang === 'en';
-  // 「」で囲む(英語では "")
-  const q = x => (EN ? `"${x}"` : `「${x}」`);
-  // 時刻表示から日付の部分だけ取り出す
-  const dayOf = c => (EN ? c.split(',')[0] : c.split(' ')[0]);
+  const LANG = window.I18N.lang;
+  const JA = LANG === 'ja';
+  // 引用符で囲む(言語ごとの形)
+  const QUOTES = { ja: ['「', '」'], 'zh-TW': ['「', '」'], de: ['„', '“'], fr: ['« ', ' »'], ru: ['«', '»'], it: ['«', '»'], es: ['“', '”'], pt: ['“', '”'], tr: ['“', '”'], ar: ['«', '»'] };
+  const q = x => { const [a, b] = QUOTES[LANG] || ['"', '"']; return a + x + b; };
+  // 時刻表示から日付の部分だけ取り出す(日本語は空白の前、ほかの言語は最初のカンマの前)
+  const dayOf = c => (JA ? c.split(' ')[0] : c.split(',')[0]);
+  // 言語の選択(選ぶとページを読み込み直す)
+  const langSelect = id => h('select', { class: 'btn ghost small lang-select', id, 'aria-label': t('lang.label'),
+    onchange: e => window.I18N.setLang(e.target.value) },
+  window.I18N.langs.map(l => h('option', { value: l.code, selected: l.code === LANG ? '' : null, lang: l.code }, l.name)));
   // Android アプリ（Capacitor）で動いているか。Web 版では Capacitor がないので何もしない
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const plugin = name => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
@@ -135,7 +141,7 @@
   $('#s-title .ticker').replaceChildren(
     ...SC.slice(0, 5).map(sc => h('div', null, (sc.year.match(/\d{4}/) || [''])[0], h('b', null, sc.title))),
     SC.length > 5 ? h('div', null, '+', h('b', null, t('title.more', { n: SC.length - 5 }))) : null);
-  $('#lang-title').addEventListener('click', () => window.I18N.setLang(EN ? 'ja' : 'en'));
+  $('#lang-title').replaceWith(langSelect('lang-title'));
   $('#callsign').value = store.name || '';
   $('#enter').addEventListener('click', () => {
     store.name = $('#callsign').value.trim().slice(0, 16);
@@ -232,7 +238,7 @@
           h('button', { class: 'btn ghost small', type: 'button', onclick: () => { S.sfx.click(); goHowto(); } }, t('hub.howto')),
           h('button', { class: 'btn ghost small', type: 'button', onclick: () => { S.sfx.click(); goProfile(); } }, t('hub.profile')),
           h('button', { class: 'btn ghost small', type: 'button', onclick: () => { S.sfx.click(); goCompare(); } }, t('hub.compare')),
-          h('button', { class: 'btn ghost small', type: 'button', onclick: () => window.I18N.setLang(EN ? 'ja' : 'en') }, t('lang.switch')))),
+          langSelect())),
       h('div', { class: 'hub-grid' },
         h('div', { class: 'cards' }, SC.map((sc, i) => {
           const b = bestOf(sc.id);
@@ -267,7 +273,7 @@
           h('div', { class: 'panel' },
             h('h3', null, t('hub.advisors')),
             h('div', { class: 'adv-mini' }, Object.entries(ADV).map(([k, a]) =>
-              h('div', null, h('span', { class: `glyph g-${k}` }, a.glyph), h('span', null, h('b', null, a.name), EN ? ` ${a.stance}. ${a.desc}.` : ` ${a.stance}。${a.desc}。`)))),
+              h('div', null, h('span', { class: `glyph g-${k}` }, a.glyph), h('span', null, h('b', null, a.name), ' ' + t('adv.line', { stance: a.stance, desc: a.desc }))))),
             h('p', { class: 'note' }, t('hub.advisors.note'))),
           // web-only:start
           NATIVE ? null : h('div', { class: 'panel' },
@@ -776,7 +782,7 @@
         h('div', { class: 'panel' },
           h('h3', null, t('rev.quad')),
           quadEl(R.proc, R.out, qd),
-          h('p', null, h('b', { style: 'color:var(--amber)' }, qd.title), EN ? '. ' : '。', qd.text)),
+          h('p', null, h('b', { style: 'color:var(--amber)' }, qd.title), t('sep.title'), qd.text)),
         h('div', { class: 'panel' },
           h('h3', null, t('rev.radar')),
           h('div', { html: radarSvg([

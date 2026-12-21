@@ -45,7 +45,7 @@ for (const f of files) {
   let tr;
   try { tr = load(file); } catch (e) { err(f, '', 'syntax/runtime error: ' + e.message); continue; }
   if (f === 'ui.js') { cmp(f, 'I18N_UI', enUI(), tr.I18N_UI); continue; }
-  const en = load(path.join(enDir, f));
+  const en = load(path.join(enDir, f), { DAILY_EN: {}, SCENARIOS_EN: {} });
   if (/^daily/.test(f)) cmp(f, 'DAILY_L10N', en.DAILY_EN, tr.DAILY_L10N);
   else cmp(f, 'SCENARIOS_L10N', en.SCENARIOS_EN, tr.SCENARIOS_L10N);
 }
