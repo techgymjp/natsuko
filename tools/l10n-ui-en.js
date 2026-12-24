@@ -5,6 +5,9 @@ window.I18N_UI = {
   "nav.sound.on": "Sound",
   "nav.sound.off": "Muted",
   "nav.confirm": "Really quit?",
+  "lang.label": "Language",
+  "adv.line": "{stance}. {desc}.",
+  "sep.title": ". ",
   "timer.left": "LEFT",
   "timer.aria": "Time left",
   "copy.ok": "Copied",
@@ -352,7 +355,5 @@ window.I18N_UI = {
   "adv.a.desc": "Weighs the initiative and getting the mission done",
   "adv.d.name": "Laplace",
   "adv.d.stance": "Data-driven",
-  "adv.d.desc": "Finds the optimum from numbers and probabilities",
-  "adv.line": "{stance}. {desc}.",
-  "sep.title": ". "
+  "adv.d.desc": "Finds the optimum from numbers and probabilities"
 };

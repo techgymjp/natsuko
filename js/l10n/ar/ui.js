@@ -1,4 +1,5 @@
 window.I18N_UI = {
+  "lang.label": "اللغة",
   "brand.sub": "Command Seat",
   "nav.hub": "غرفة العمليات",
   "nav.sound.on": "الصوت",

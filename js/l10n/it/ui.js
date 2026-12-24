@@ -1,4 +1,5 @@
 window.I18N_UI = {
+  "lang.label": "Lingua",
   "brand.sub": "司令塔",
   "nav.hub": "Sala operativa",
   "nav.sound.on": "Audio",
