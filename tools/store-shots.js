@@ -1,6 +1,7 @@
 // Google Play 用の画像を言語ごとに作る(スクリーンショット 8 枚 + フィーチャー グラフィック)
 // 使い方: npm run build:app && node tools/store-shots.js [locale ...]
 // 出力: fastlane/metadata/android/<locale>/images/phoneScreenshots/1.png … 8.png, featureGraphic.png
+//       docs/store/play/<locale>/screenshots/1-title.png …, feature-graphic.png（play-publisher 用）
 const path = require('path');
 const fs = require('fs');
 let playwright;
@@ -150,6 +151,8 @@ async function cardText(browser, lang) {
   return r;
 }
 
+const SCENES = ['title', 'reports', 'advisors', 'verdict', 'review', 'timeline', 'missions', 'daily'];
+
 (async () => {
   if (!fs.existsSync(path.join(site, 'index.html'))) { console.error('run npm run build:app first'); process.exit(1); }
   const browser = await chromium.launch();
@@ -159,9 +162,20 @@ async function cardText(browser, lang) {
     const ss = path.join(dir, 'phoneScreenshots');
     fs.mkdirSync(ss, { recursive: true });
     const imgs = await shots(browser, info.lang);
-    for (let i = 0; i < imgs.length; i++) fs.writeFileSync(path.join(ss, `${i + 1}.png`), await compose(browser, info, imgs[i], info.caps[i]));
+    // play-publisher（Upload store listing）が読む場所にも同じ画像を置く
+    const play = path.join(root, 'docs/store/play', loc);
+    const pss = path.join(play, 'screenshots');
+    fs.rmSync(pss, { recursive: true, force: true });
+    fs.mkdirSync(pss, { recursive: true });
+    for (let i = 0; i < imgs.length; i++) {
+      const png = await compose(browser, info, imgs[i], info.caps[i]);
+      fs.writeFileSync(path.join(ss, `${i + 1}.png`), png);
+      fs.writeFileSync(path.join(pss, `${i + 1}-${SCENES[i]}.png`), png);
+    }
     const card = await cardText(browser, info.lang);
-    fs.writeFileSync(path.join(dir, 'featureGraphic.png'), await feature(browser, info, card));
+    const fg = await feature(browser, info, card);
+    fs.writeFileSync(path.join(dir, 'featureGraphic.png'), fg);
+    fs.writeFileSync(path.join(play, 'feature-graphic.png'), fg);
     console.log(loc, imgs.length, 'screenshots + featureGraphic');
   }
   await browser.close();
