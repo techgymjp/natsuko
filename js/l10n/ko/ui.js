@@ -102,7 +102,7 @@ window.I18N_UI = {
   "share.end": "Command Seat에서 「{title}」을(를) {role}(으)로 플레이했습니다. 결말: 「{end}」. 판단 {p} / 결과 {o}",
   "share.daily": "Command Seat 오늘의 결정: {title}({year}). 나는 「{choice}」을(를) 골랐습니다: {verdict}. {streak}",
   "share.streak": "{n}일 연속.",
-  "share.tags": "#CommandSeat #의사결정",
+  "share.tags": "#CommandSeat #의사결정 #techgym",
   "share.h": "결과 공유",
   "share.native": "공유",
   "share.dialog": "결과 공유",

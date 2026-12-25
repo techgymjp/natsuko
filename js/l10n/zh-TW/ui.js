@@ -102,7 +102,7 @@ window.I18N_UI = {
   "share.end": "我在 Command Seat 以{role}的身分挑戰了「{title}」。結局：「{end}」。判斷 {p}／結果 {o}",
   "share.daily": "Command Seat 今日決斷：{title}（{year}）。我選擇了「{choice}」：{verdict}。{streak}",
   "share.streak": "已連續 {n} 天。",
-  "share.tags": "#CommandSeat #決策力",
+  "share.tags": "#CommandSeat #決策力 #techgym",
   "share.h": "分享你的結果",
   "share.native": "分享",
   "share.dialog": "分享你的結果",

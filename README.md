@@ -2,6 +2,8 @@
 
 歴史上の危機で司令塔の椅子に座り、不完全な情報と制限時間の中で決断を下すブラウザゲーム。
 
+Web 版: https://techgymjp.github.io/natsuko/ （`claude/sweet-bardeen-3tsevt` への push で `.github/workflows/pages.yml` が GitHub Pages に公開する。15言語対応）
+
 ## 収録作戦(各5局面)
 | 作戦 | あなたの立場 | 1判断の持ち時間 |
 |---|---|---|

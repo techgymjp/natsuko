@@ -145,7 +145,7 @@ window.I18N = (() => {
     'share.end': ['司令塔「{title}」で{role}として決断した。結末は「{end}」。判断の質 {p} / 結果 {o}', 'I played "{title}" in Command Seat as {role}. Outcome: "{end}". Judgment {p} / Result {o}'],
     'share.daily': ['司令塔「今日の1判断」{title}({year})。私の判断は「{choice}」で、{verdict}だった。{streak}', 'Command Seat, today\'s decision: {title} ({year}). I chose "{choice}": {verdict}. {streak}'],
     'share.streak': ['{n}日連続挑戦中。', '{n}-day streak.'],
-    'share.tags': ['#司令塔 #判断力の筋トレ', '#CommandSeat #DecisionMaking'],
+    'share.tags': ['#司令塔 #判断力の筋トレ #techgym', '#CommandSeat #DecisionMaking #techgym'],
     'share.h': ['結果をシェアする', 'Share your result'],
     'share.native': ['シェアする', 'Share'],
     'share.dialog': ['結果をシェア', 'Share your result'],

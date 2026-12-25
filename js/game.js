@@ -731,7 +731,7 @@
   }
 
   /* ── シェア ── */
-  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-shireito/';
+  const SHARE_URL = 'https://techgymjp.github.io/natsuko/';
   function shareBar(text) {
     const full = `${text}\n${t('share.tags')}`;
     const textEl = h('div', { class: 'codebox share-text' }, `${full}\n${SHARE_URL}`);

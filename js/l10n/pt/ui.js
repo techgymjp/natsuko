@@ -102,7 +102,7 @@ window.I18N_UI = {
   "share.end": "Joguei “{title}” no Command Seat como {role}. Desfecho: “{end}”. Julgamento {p} / Resultado {o}",
   "share.daily": "Command Seat, decisão do dia: {title} ({year}). Escolhi “{choice}”: {verdict}. {streak}",
   "share.streak": "{n} dias seguidos.",
-  "share.tags": "#CommandSeat #TomadaDeDecisão",
+  "share.tags": "#CommandSeat #TomadaDeDecisão #techgym",
   "share.h": "Compartilhe seu resultado",
   "share.native": "Compartilhar",
   "share.dialog": "Compartilhe seu resultado",
