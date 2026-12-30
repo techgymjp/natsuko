@@ -7,6 +7,7 @@ on:
     branches: [claude/sweet-bardeen-3tsevt]
     paths:
       - 'index.html'
+      - 'ogp.jpg'
       - 'css/**'
       - 'js/**'
       - 'assets/**'
